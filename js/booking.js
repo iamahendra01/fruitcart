@@ -1,0 +1,14 @@
+const $=(s,e=document)=>e.querySelector(s),$$=(s,e=document)=>[...e.querySelectorAll(s)];
+const load=k=>{try{return JSON.parse(localStorage.getItem(k))||[]}catch{return[]}},save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
+let cart=load("hfcCart");
+const P=id=>PRODUCTS.find(p=>p.id===id),inCart=id=>cart.find(i=>i.id===id);
+function toast(t){const e=$("#toast");e.textContent=t;e.classList.add("on");clearTimeout(e.t);e.t=setTimeout(()=>e.classList.remove("on"),1800)}
+function setQty(id,q,unit){const p=P(id);if(!p)return;let i=inCart(id);if(q<p.min&&i&&q<i.qty)q=0;if(q<=0)cart=cart.filter(x=>x.id!==id);else if(i){i.qty=Math.max(q,p.min);i.unit=unit||i.unit}else{cart.push({id,qty:Math.max(q,p.min),unit:unit||"Kg"});toast(p.name+" added to booking")}save("hfcCart",cart);refresh()}
+const control=p=>{const i=inCart(p.id);return`<div class="ctl" data-id="${p.id}"><select aria-label="Unit for ${p.name}">${CONFIG.units.map(u=>`<option ${i?.unit===u?"selected":""}>${u}</option>`).join("")}</select>${i?`<div class="step"><button data-d="-1" aria-label="Less">−</button><b>${i.qty}</b><button data-d="1" aria-label="More">+</button></div>`:`<button class="btn" data-add>Add to Booking</button>`}</div>`};
+function fly(el){const img=$("img",el.closest(".card,.detail")||document.body),t=$("#basket");if(!img||!t||matchMedia("(prefers-reduced-motion:reduce)").matches)return;const a=img.getBoundingClientRect(),b=t.getBoundingClientRect(),c=img.cloneNode();c.className="fly";c.style.cssText=`left:${a.left}px;top:${a.top}px;width:${a.width}px`;document.body.append(c);c.animate([{},{transform:`translate(${b.left-a.left}px,${b.top-a.top}px) scale(.1)`,opacity:.3}],700).onfinish=()=>c.remove()}
+document.addEventListener("click",e=>{const c=e.target.closest(".ctl");if(!c)return;const id=c.dataset.id,u=$("select",c).value;if(e.target.dataset.add!==undefined){fly(c);setQty(id,P(id).min,u)}else if(e.target.dataset.d)setQty(id,inCart(id).qty+ +e.target.dataset.d,u)});
+document.addEventListener("change",e=>{const c=e.target.closest(".ctl");if(c&&inCart(c.dataset.id))setQty(c.dataset.id,inCart(c.dataset.id).qty,e.target.value)});
+addEventListener("storage",()=>{cart=load("hfcCart");refresh()});
+const rows=()=>cart.length?cart.filter(i=>P(i.id)).map(i=>`<div class="row card"><img src="${P(i.id).img}" alt=""><b>${P(i.id).name}</b>${control(P(i.id))}<button data-rm="${i.id}" aria-label="Remove">✕</button></div>`).join(""):`<p>Your booking is empty. <a href="shop.html">Browse fruits</a></p>`;
+document.addEventListener("click",e=>{if(e.target.dataset.rm)setQty(e.target.dataset.rm,0)});
+function refresh(){$$(".count").forEach(b=>{b.textContent=cart.length;b.classList.remove("pop");void b.offsetWidth;b.classList.add("pop")});$$(".ctl:not(.row .ctl)").forEach(c=>c.outerHTML=control(P(c.dataset.id)));$$(".rows").forEach(r=>r.innerHTML=rows())}

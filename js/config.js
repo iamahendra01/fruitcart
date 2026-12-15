@@ -1,0 +1,1 @@
+const CONFIG={name:"Fruitcart",tagline:"Fresh Fruits, Straight from the Mandi",phones:["+91 91406 26331"],whatsapp:"919140626331",email:"ramgopalverma9400@gmail.com",address:"Under Hill Road, Civil Lines, New Delhi 110054",timings:"Call to confirm today’s timings",units:["Kg","Crate","Box"],slots:["Early morning","Late morning","Afternoon","Evening"]};
